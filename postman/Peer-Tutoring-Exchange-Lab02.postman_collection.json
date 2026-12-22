@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Peer Tutoring Exchange - Lab 02",
+    "_postman_id": "2a871d73-e29b-4d92-9ce9-714a033126c7",
+    "description": "API verification collection for Spring Boot Lab 02 (TutorProfile and TutoringOffer).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "profileId", "value": "1" },
+    { "key": "offerId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Tutor Profiles",
+      "item": [
+        {
+          "name": "1. Create Profile (Asha Rao)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.test\",\n  \"bio\": \"Teaches Java to beginners\",\n  \"tags\": [\"java\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "2. List Profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "3. Get Profile by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "4. Search Profiles by Tag (Mixed Case)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/search?tag=JaVa"
+          }
+        },
+        {
+          "name": "5. Replace Profile (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha K. Rao\",\n  \"email\": \"asha@example.test\",\n  \"bio\": \"Teaches Java and Spring Boot to beginners\",\n  \"tags\": [\"java\", \"spring\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Patch Profile (explicit null preserves field)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": null,\n  \"bio\": \"Teaches Java, OOP, and Collections\"\n}"
+            }
+          }
+        },
+        {
+          "name": "7. Duplicate Email (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Another Tutor\",\n  \"email\": \"ASHA@EXAMPLE.TEST\",\n  \"bio\": \"Duplicate check\",\n  \"tags\": [\"java\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Invalid Profile Input (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"invalid\",\n  \"bio\": \"\",\n  \"tags\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "9. Missing Profile (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/9999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tutoring Offers",
+      "item": [
+        {
+          "name": "1. Create Offer (Java collections practice)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java collections practice\",\n  \"description\": \"Beginner exercises on lists and maps\",\n  \"tags\": [\"collections\"],\n  \"ownerId\": {{profileId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "2. List Offers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "3. Get Offer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/{{offerId}}"
+          }
+        },
+        {
+          "name": "4. Search Offers by Tag (Mixed Case)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search?tag=COLLECTIONS"
+          }
+        },
+        {
+          "name": "5. List Offers by Owner",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"
+          }
+        },
+        {
+          "name": "6. List Offers by Unknown Owner (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/9999"
+          }
+        },
+        {
+          "name": "7. Replace Offer (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{offerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java Collections Deep Dive\",\n  \"description\": \"Exercises on ArrayList, HashMap, and HashSet\",\n  \"tags\": [\"collections\", \"java\"],\n  \"ownerId\": {{profileId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Patch Offer (explicit null preserves description)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{offerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java Collections Practice (Updated)\",\n  \"description\": null\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
